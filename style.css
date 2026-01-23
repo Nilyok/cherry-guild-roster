@@ -19,6 +19,7 @@ body {
   color: var(--text);
 }
 
+/* ================= HEADER ================= */
 .header {
   padding: 16px;
   background: #14183a;
@@ -41,6 +42,7 @@ body {
   flex-wrap: wrap;
 }
 
+/* ================= ADMIN BAR ================= */
 .adminbar {
   margin-top: 12px;
   padding: 10px;
@@ -54,6 +56,7 @@ body {
   flex-wrap: wrap;
 }
 
+/* ================= SIGNUP CTA ================= */
 .signup-cta {
   margin-top: 16px;
   display: flex;
@@ -74,12 +77,12 @@ body {
   100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
 }
 
-/* ✅ Responsive grid */
+/* ================= GRID ================= */
 .grid {
   display: grid;
   gap: 14px;
   padding: 14px;
-  grid-template-columns: 1fr; /* mobile */
+  grid-template-columns: 1fr;
 }
 
 @media (min-width: 768px) {
@@ -94,6 +97,7 @@ body {
   .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
+/* ================= PARTY ================= */
 .party {
   background: var(--card);
   border: 1px solid var(--border);
@@ -103,25 +107,7 @@ body {
 
 .party h2 { margin: 0 0 8px; font-size: 18px; }
 
-.badges {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin: 8px 0 10px;
-}
-
-.badge {
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.06);
-  border: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.badge--open { color: var(--green); }
-.badge--full { color: var(--red); }
-
+/* ================= SECTIONS ================= */
 .section {
   margin-top: 12px;
   border-top: 1px solid var(--border);
@@ -139,12 +125,7 @@ body {
   gap: 8px;
 }
 
-.dropzone {
-  border-radius: 14px;
-  padding: 6px;
-  min-height: 44px;
-}
-
+/* ================= SLOTS ================= */
 .slot {
   background: var(--card2);
   border: 1px solid var(--border);
@@ -160,19 +141,28 @@ body {
 .slot[draggable="true"] { cursor: grab; }
 .slot[draggable="true"]:active { cursor: grabbing; }
 
-.slot__left { display:flex; flex-direction:column; gap:2px; }
-.slot__meta { color: var(--muted); font-size: 12px; }
-
-.trash {
-  background: rgba(255,255,255,.06);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 10px;
-  padding: 6px 8px;
-  cursor: pointer;
+.slot--me {
+  border: 2px solid var(--pink);
+  box-shadow: 0 0 0 2px rgba(255,77,109,.25);
 }
-.trash:hover { background: rgba(255,255,255,.12); }
 
+/* Role colors */
+.slot--tank {
+  background: linear-gradient(135deg, rgba(88,160,255,0.18), rgba(31,36,80,0.9));
+  border-left: 4px solid #5aa2ff;
+}
+
+.slot--healer {
+  background: linear-gradient(135deg, rgba(81,207,102,0.20), rgba(31,36,80,0.9));
+  border-left: 4px solid #51cf66;
+}
+
+.slot--dps {
+  background: linear-gradient(135deg, rgba(186,123,255,0.20), rgba(31,36,80,0.9));
+  border-left: 4px solid #ba7bff;
+}
+
+/* ================= BUTTONS ================= */
 .btn {
   border: 1px solid var(--border);
   background: rgba(255,255,255,.06);
@@ -187,6 +177,7 @@ body {
 .btn--ghost:hover { background: rgba(255,255,255,.10); }
 .btn--danger { background: #c92a2a; border-color: transparent; }
 
+/* ================= MODAL ================= */
 .modal {
   z-index: 9999;
   position: fixed;
@@ -197,6 +188,8 @@ body {
   justify-content: center;
   padding: 16px;
 }
+
+.modal.hidden { display: none !important; }
 
 .modal__card {
   width: min(420px, 100%);
@@ -221,17 +214,48 @@ body {
   cursor: pointer;
 }
 
+/* ================= FORMS ================= */
 .form label { display:block; margin: 10px 0 6px; color: var(--muted); }
-.form input, .form select {
+
+.form input,
+.form select {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,.06);
-  color: var(--text);
+  background: #1f2450;
+  color: #ffffff;
+  font-size: 16px;
 }
 
-.hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+/* 🔥 DROPDOWN FIX (IMPORTANT) */
+.form select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.form select option {
+  background-color: #1f2450 !important;
+  color: #ffffff !important;
+  font-size: 16px;
+}
+
+.form select option:hover,
+.form select option:checked {
+  background-color: #ff4d6d !important;
+  color: #ffffff !important;
+}
+
+/* Mobile improvement */
+@media (max-width: 768px) {
+  .form select,
+  .form select option {
+    font-size: 18px;
+    padding: 14px;
+  }
+}
+
 .hidden { display: none !important; }
 
 #parseBox {
@@ -239,31 +263,4 @@ body {
   padding: 10px;
   border-radius: 12px;
   margin-top: 8px;
-}
-
-/* ⭐ Highlight current user's signup */
-.slot--me {
-  border: 2px solid var(--pink);
-  box-shadow: 0 0 0 2px rgba(255,77,109,.25);
-  background: linear-gradient(
-    135deg,
-    rgba(255,77,109,.25),
-    rgba(31,36,80,.9)
-  );
-}
-
-/* Role colors */
-.slot--tank {
-  background: linear-gradient(135deg, rgba(88,160,255,0.18), rgba(31,36,80,0.9));
-  border-left: 4px solid #5aa2ff;
-}
-
-.slot--healer {
-  background: linear-gradient(135deg, rgba(81,207,102,0.20), rgba(31,36,80,0.9));
-  border-left: 4px solid #51cf66;
-}
-
-.slot--dps {
-  background: linear-gradient(135deg, rgba(186,123,255,0.20), rgba(31,36,80,0.9));
-  border-left: 4px solid #ba7bff;
 }
