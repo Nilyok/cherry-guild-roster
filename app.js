@@ -1,4 +1,4 @@
-// ✅ app.js — FINAL STABLE VERSION
+// ✅ app.js — FINAL STABLE VERSION (100% FIXED)
 let currentUserId = null;
 let dragged = null;
 
@@ -123,7 +123,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const snap = await getDoc(weekDocRef);
-  if (!snap.exists()) await setDoc(weekDocRef, makeEmptyRoster());
+  if (!snap.exists()) {
+    await setDoc(weekDocRef, makeEmptyRoster());
+  }
 
   let roster = null;
 
@@ -142,68 +144,67 @@ document.addEventListener("DOMContentLoaded", async () => {
      ========================= */
   classInput.addEventListener("change", () => {
     const isDPS = classRole[classInput.value] === "DPS";
-
     parseBox.classList.toggle("hidden", !isDPS);
-
-    // ✅ IMPORTANT: toggle required properly
-    parseInput.required = false;
-
-    // ✅ Clear value when switching away
     if (!isDPS) parseInput.value = "";
   });
 
   /* =========================
-     🧠 SUBMIT SIGNUP (FIXED)
+     🧠 SUBMIT SIGNUP (100% FIXED)
      ========================= */
- signupForm.addEventListener("submit", async e => {
-  e.preventDefault();
+  signupForm.addEventListener("submit", async e => {
+    e.preventDefault();
 
-  const partyIndex = Number(timeSelect.value);
-  const parties = structuredClone(roster.parties);
-  const party = parties[partyIndex];
+    if (!classInput.value) {
+      alert("❌ Please select a class");
+      return;
+    }
 
-  const role = classRole[classInput.value];
+    const partyIndex = Number(timeSelect.value);
+    const parties = structuredClone(roster.parties);
+    const party = parties[partyIndex];
 
-  // 🚫 TOTAL LIMIT
-  if (totalCount(party) >= limits.TOTAL) {
-    alert("❌ Party is FULL (12/12)");
-    return;
-  }
+    const role = classRole[classInput.value];
 
-  // 🚫 ROLE LIMIT
-  if (party[role.toLowerCase() + "s"].length >= limits[role]) {
-    alert(`❌ ${role} slots are full`);
-    return;
-  }
+    // 🚫 TOTAL LIMIT
+    if (totalCount(party) >= limits.TOTAL) {
+      alert("❌ Party is FULL (12/12)");
+      return;
+    }
 
-  // 🔥 DPS parse check (manual, clean UX)
-  if (role === "DPS" && !parseInput.value.trim()) {
-    alert("🔥 DPS players must enter a dummy parse");
-    return;
-  }
+    // 🚫 ROLE LIMIT
+    if (party[role.toLowerCase() + "s"].length >= limits[role]) {
+      alert(`❌ ${role} slots are full`);
+      return;
+    }
 
-  const member = {
-    id: crypto.randomUUID(),
-    name: nameInput.value.trim(),
-    type: typeInput.value,
-    class: classInput.value,
-    role,
-    parse: parseInput.value || "-",
-    createdAt: Date.now()
-  };
+    // 🔥 DPS PARSE REQUIRED
+    if (role === "DPS" && !parseInput.value.trim()) {
+      alert("🔥 DPS players must enter a dummy parse");
+      return;
+    }
 
-  currentUserId = member.id;
-  party[role.toLowerCase() + "s"].push(member);
+    const member = {
+      id: crypto.randomUUID(),
+      name: nameInput.value.trim(),
+      type: typeInput.value,
+      class: classInput.value,
+      role,
+      parse: parseInput.value || "-",
+      createdAt: Date.now()
+    };
 
-  await updateDoc(weekDocRef, {
-    parties,
-    updatedAt: serverTimestamp()
+    currentUserId = member.id;
+    party[role.toLowerCase() + "s"].push(member);
+
+    await updateDoc(weekDocRef, {
+      parties,
+      updatedAt: serverTimestamp()
+    });
+
+    signupForm.reset();
+    parseBox.classList.add("hidden");
+    signupModal.classList.add("hidden");
   });
-
-  signupForm.reset();
-  signupModal.classList.add("hidden");
-});
-
 
   /* =========================
      🔐 ADMIN PIN
@@ -218,7 +219,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       adminBar.classList.remove("hidden");
       adminModal.classList.add("hidden");
       render();
-    } else alert("❌ Wrong code");
+    } else {
+      alert("❌ Wrong admin code");
+    }
     adminCodeInput.value = "";
   });
 
@@ -235,13 +238,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   /* =========================
-     🔄 DRAG & DROP (SAFE)
+     🔄 DRAG & DROP (ADMIN)
      ========================= */
   window.onDragStart = e => {
-    if (isAdmin) dragged = JSON.parse(e.currentTarget.dataset.drag);
+    if (isAdmin) {
+      dragged = JSON.parse(e.currentTarget.dataset.drag);
+    }
   };
 
-  window.onDragOver = e => isAdmin && e.preventDefault();
+  window.onDragOver = e => {
+    if (isAdmin) e.preventDefault();
+  };
 
   window.onDrop = async e => {
     if (!isAdmin || !dragged) return;
@@ -265,6 +272,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const idx = from.findIndex(m => m.id === dragged.memberId);
+    if (idx === -1) return;
+
     const member = from.splice(idx, 1)[0];
     member.role = target.role;
     to.push(member);
@@ -274,56 +283,58 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   /* =========================
-     🗑️ REMOVE
+     🗑️ REMOVE PLAYER
      ========================= */
-  window.removeMember = async (id, t, r) => {
+  window.removeMember = async (id, timeIndex, role) => {
     if (!isAdmin) return;
     const parties = structuredClone(roster.parties);
-    parties[t][r.toLowerCase() + "s"] =
-      parties[t][r.toLowerCase() + "s"].filter(m => m.id !== id);
+    parties[timeIndex][role.toLowerCase() + "s"] =
+      parties[timeIndex][role.toLowerCase() + "s"].filter(m => m.id !== id);
     await updateDoc(weekDocRef, { parties });
   };
 
   /* =========================
      🎨 RENDER
      ========================= */
-  function roleIcon(r) {
-    return r === "Tank" ? "🛡️" : r === "Healer" ? "💚" : "⚔️";
+  function roleIcon(role) {
+    return role === "Tank" ? "🛡️" : role === "Healer" ? "💚" : "⚔️";
   }
 
   function render() {
     if (!roster) return;
-    partiesEl.innerHTML = roster.parties.map((p, i) => `
+    partiesEl.innerHTML = roster.parties.map((party, i) => `
       <section class="party">
-        <h2>🕒 ${p.time}</h2>
-        ${renderRole("Tank", p.tanks, i)}
-        ${renderRole("Healer", p.healers, i)}
-        ${renderRole("DPS", p.dps, i)}
+        <h2>🕒 ${party.time}</h2>
+        ${renderRole("Tank", party.tanks, i)}
+        ${renderRole("Healer", party.healers, i)}
+        ${renderRole("DPS", party.dps, i)}
       </section>
     `).join("");
   }
 
-  function renderRole(role, list, i) {
-    const drop = isAdmin ? `
+  function renderRole(role, list, timeIndex) {
+    const dropAttrs = isAdmin ? `
       ondrop="onDrop(event)"
       ondragover="onDragOver(event)"
-      data-drop='${JSON.stringify({ timeIndex: i, role })}'` : "";
+      data-drop='${JSON.stringify({ timeIndex, role })}'
+    ` : "";
 
     const members = list.map(m => `
       <div class="slot ${m.id === currentUserId ? "slot--me" : ""}"
         ${isAdmin ? `
-        draggable="true"
-        ondragstart="onDragStart(event)"
-        data-drag='${JSON.stringify({ timeIndex: i, role, memberId: m.id })}'` : ""}>
+          draggable="true"
+          ondragstart="onDragStart(event)"
+          data-drag='${JSON.stringify({ timeIndex, role, memberId: m.id })}'
+        ` : ""}>
         ${roleIcon(role)} ${m.name}
-        ${isAdmin ? `<button onclick="removeMember('${m.id}',${i},'${role}')">🗑️</button>` : ""}
+        ${isAdmin ? `<button onclick="removeMember('${m.id}',${timeIndex},'${role}')">🗑️</button>` : ""}
       </div>
     `).join("");
 
     return `
       <div class="section">
         <h3>${roleIcon(role)} ${role} (${list.length}/${limits[role]})</h3>
-        <div class="dropzone" ${drop}>
+        <div class="dropzone" ${dropAttrs}>
           ${members || `<div class="slot">— empty —</div>`}
         </div>
       </div>
