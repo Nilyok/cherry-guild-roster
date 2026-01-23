@@ -145,66 +145,62 @@ document.addEventListener("DOMContentLoaded", async () => {
   classInput.addEventListener("change", () => {
     const isDPS = classRole[classInput.value] === "DPS";
     parseBox.classList.toggle("hidden", !isDPS);
+
+    // NEVER require parse (display-only)
     if (!isDPS) parseInput.value = "";
   });
 
   /* =========================
      🧠 SUBMIT SIGNUP (100% FIXED)
      ========================= */
-  signupForm.addEventListener("submit", async e => {
-    e.preventDefault();
+signupForm.addEventListener("submit", async e => {
+  e.preventDefault();
 
-    if (!classInput.value) {
-      alert("❌ Please select a class");
-      return;
-    }
+  const partyIndex = Number(timeSelect.value);
+  const parties = structuredClone(roster.parties);
+  const party = parties[partyIndex];
 
-    const partyIndex = Number(timeSelect.value);
-    const parties = structuredClone(roster.parties);
-    const party = parties[partyIndex];
+  const role = classRole[classInput.value];
+  if (!role) {
+    alert("❌ Please select a class");
+    return;
+  }
 
-    const role = classRole[classInput.value];
+  // 🚫 TOTAL LIMIT
+  if (totalCount(party) >= limits.TOTAL) {
+    alert("❌ Party is FULL (12/12)");
+    return;
+  }
 
-    // 🚫 TOTAL LIMIT
-    if (totalCount(party) >= limits.TOTAL) {
-      alert("❌ Party is FULL (12/12)");
-      return;
-    }
+  // 🚫 ROLE LIMIT
+  if (party[role.toLowerCase() + "s"].length >= limits[role]) {
+    alert(`❌ ${role} slots are full`);
+    return;
+  }
 
-    // 🚫 ROLE LIMIT
-    if (party[role.toLowerCase() + "s"].length >= limits[role]) {
-      alert(`❌ ${role} slots are full`);
-      return;
-    }
+  const member = {
+    id: crypto.randomUUID(),
+    name: nameInput.value.trim() || "Unknown",
+    type: typeInput.value || "-",
+    class: classInput.value,
+    role,
+    parse: parseInput.value.trim() || "-", // OPTIONAL
+    createdAt: Date.now()
+  };
 
-    // 🔥 DPS PARSE REQUIRED
-    if (role === "DPS" && !parseInput.value.trim()) {
-      alert("🔥 DPS players must enter a dummy parse");
-      return;
-    }
+  currentUserId = member.id;
+  party[role.toLowerCase() + "s"].push(member);
 
-    const member = {
-      id: crypto.randomUUID(),
-      name: nameInput.value.trim(),
-      type: typeInput.value,
-      class: classInput.value,
-      role,
-      parse: parseInput.value || "-",
-      createdAt: Date.now()
-    };
-
-    currentUserId = member.id;
-    party[role.toLowerCase() + "s"].push(member);
-
-    await updateDoc(weekDocRef, {
-      parties,
-      updatedAt: serverTimestamp()
-    });
-
-    signupForm.reset();
-    parseBox.classList.add("hidden");
-    signupModal.classList.add("hidden");
+  await updateDoc(weekDocRef, {
+    parties,
+    updatedAt: serverTimestamp()
   });
+
+  signupForm.reset();
+  parseBox.classList.add("hidden");
+  signupModal.classList.add("hidden");
+});
+
 
   /* =========================
      🔐 ADMIN PIN
