@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   /* =========================
-     🗑️ Admin Remove
+     ❌ Admin Remove
      ========================= */
   window.removeMember = async (id, timeIndex, role) => {
     if (!isAdmin || !roster) return;
@@ -347,7 +347,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           </small>
         </div>
 
-        ${isAdmin ? `<button class="trash" onclick="removeMember('${m.id}', ${timeIndex}, '${role}')">🗑️</button>` : ""}
+        ${isAdmin ? `<button class="trash" onclick="removeMember('${m.id}', ${timeIndex}, '${role}')">❌</button>` : ""}
       </div>
     `).join("");
 
