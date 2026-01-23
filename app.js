@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `${year}-W${String(week).padStart(2, "0")}`;
   }
 
-  const weekDocRef = doc(db, "weeks", getWeekId());
+  const weekDocRef = doc(db, "weeks", "CURRENT_WEEK");
 
   /* =========================
      🧩 DOM
