@@ -141,7 +141,15 @@ document.addEventListener("DOMContentLoaded", async () => {
      🧠 CLASS CHANGE
      ========================= */
   classInput.addEventListener("change", () => {
-    parseBox.classList.toggle("hidden", classRole[classInput.value] !== "DPS");
+    const isDPS = classRole[classInput.value] === "DPS";
+
+    parseBox.classList.toggle("hidden", !isDPS);
+
+    // ✅ IMPORTANT: toggle required properly
+    parseInput.required = isDPS;
+
+    // ✅ Clear value when switching away
+    if (!isDPS) parseInput.value = "";
   });
 
   /* =========================
