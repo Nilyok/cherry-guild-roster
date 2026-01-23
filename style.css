@@ -264,3 +264,24 @@ body {
   border-radius: 12px;
   margin-top: 8px;
 }
+
+.trash {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: #ff6b6b; /* red icon */
+}
+
+.trash:hover {
+  color: #ff4d6d;
+  transform: scale(1.1);
+}
+
+.trash:hover {
+  text-shadow: 0 0 6px rgba(255, 77, 109, 0.6);
+}
+
