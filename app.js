@@ -326,9 +326,13 @@ document.addEventListener("DOMContentLoaded", async () => {
           data-drag='${JSON.stringify({ timeIndex, role, memberId: m.id })}'
         ` : ""}>
         ${roleIcon(role)} ${m.name}
+        ${role === "DPS" && m.parse && m.parse !== "-" 
+          ? `<small>(${m.parse})</small>` 
+          : ""}
         ${isAdmin ? `<button onclick="removeMember('${m.id}',${timeIndex},'${role}')">🗑️</button>` : ""}
       </div>
     `).join("");
+
 
     return `
       <div class="section">
