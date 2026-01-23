@@ -146,7 +146,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     parseBox.classList.toggle("hidden", !isDPS);
 
     // ✅ IMPORTANT: toggle required properly
-    parseInput.required = isDPS;
+    parseInput.required = false;
 
     // ✅ Clear value when switching away
     if (!isDPS) parseInput.value = "";
@@ -155,46 +155,55 @@ document.addEventListener("DOMContentLoaded", async () => {
   /* =========================
      🧠 SUBMIT SIGNUP (FIXED)
      ========================= */
-  signupForm.addEventListener("submit", async e => {
-    e.preventDefault();
+ signupForm.addEventListener("submit", async e => {
+  e.preventDefault();
 
-    const partyIndex = Number(timeSelect.value);
-    const parties = structuredClone(roster.parties);
-    const party = parties[partyIndex];
+  const partyIndex = Number(timeSelect.value);
+  const parties = structuredClone(roster.parties);
+  const party = parties[partyIndex];
 
-    if (totalCount(party) >= limits.TOTAL) {
-      alert("❌ Party is FULL (12/12)");
-      return;
-    }
+  const role = classRole[classInput.value];
 
-    const role = classRole[classInput.value];
+  // 🚫 TOTAL LIMIT
+  if (totalCount(party) >= limits.TOTAL) {
+    alert("❌ Party is FULL (12/12)");
+    return;
+  }
 
-    if (party[role.toLowerCase() + "s"].length >= limits[role]) {
-      alert(`❌ ${role} slots are full`);
-      return;
-    }
+  // 🚫 ROLE LIMIT
+  if (party[role.toLowerCase() + "s"].length >= limits[role]) {
+    alert(`❌ ${role} slots are full`);
+    return;
+  }
 
-    const member = {
-      id: crypto.randomUUID(),
-      name: nameInput.value.trim(),
-      type: typeInput.value,
-      class: classInput.value,
-      role,
-      parse: parseInput.value || "-",
-      createdAt: Date.now()
-    };
+  // 🔥 DPS parse check (manual, clean UX)
+  if (role === "DPS" && !parseInput.value.trim()) {
+    alert("🔥 DPS players must enter a dummy parse");
+    return;
+  }
 
-    currentUserId = member.id;
-    party[role.toLowerCase() + "s"].push(member);
+  const member = {
+    id: crypto.randomUUID(),
+    name: nameInput.value.trim(),
+    type: typeInput.value,
+    class: classInput.value,
+    role,
+    parse: parseInput.value || "-",
+    createdAt: Date.now()
+  };
 
-    await updateDoc(weekDocRef, {
-      parties,
-      updatedAt: serverTimestamp()
-    });
+  currentUserId = member.id;
+  party[role.toLowerCase() + "s"].push(member);
 
-    signupForm.reset();
-    signupModal.classList.add("hidden");
+  await updateDoc(weekDocRef, {
+    parties,
+    updatedAt: serverTimestamp()
   });
+
+  signupForm.reset();
+  signupModal.classList.add("hidden");
+});
+
 
   /* =========================
      🔐 ADMIN PIN
