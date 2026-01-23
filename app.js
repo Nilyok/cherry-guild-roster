@@ -1,4 +1,4 @@
-// ✅ app.js — FINAL STABLE VERSION (100% FIXED)
+// ✅ app.js — FINAL STABLE VERSION (DPS FIXED)
 let currentUserId = null;
 let dragged = null;
 
@@ -59,7 +59,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     Nightwaker: "DPS"
   };
 
-  // ✅ ROLE + TOTAL LIMITS
+  // ✅ ROLE → ARRAY KEY (CRITICAL FIX)
+  const roleKey = {
+    Tank: "tanks",
+    Healer: "healers",
+    DPS: "dps"
+  };
+
   const limits = {
     Tank: 2,
     Healer: 3,
@@ -145,65 +151,62 @@ document.addEventListener("DOMContentLoaded", async () => {
   classInput.addEventListener("change", () => {
     const isDPS = classRole[classInput.value] === "DPS";
     parseBox.classList.toggle("hidden", !isDPS);
-
-    // NEVER require parse (display-only)
     if (!isDPS) parseInput.value = "";
   });
 
   /* =========================
-     🧠 SUBMIT SIGNUP (100% FIXED)
+     🧠 SUBMIT SIGNUP (FIXED)
      ========================= */
-signupForm.addEventListener("submit", async e => {
-  e.preventDefault();
+  signupForm.addEventListener("submit", async e => {
+    e.preventDefault();
 
-  const partyIndex = Number(timeSelect.value);
-  const parties = structuredClone(roster.parties);
-  const party = parties[partyIndex];
+    const partyIndex = Number(timeSelect.value);
+    const parties = structuredClone(roster.parties);
+    const party = parties[partyIndex];
 
-  const role = classRole[classInput.value];
-  if (!role) {
-    alert("❌ Please select a class");
-    return;
-  }
+    const role = classRole[classInput.value];
+    if (!role) {
+      alert("❌ Please select a class");
+      return;
+    }
 
-  // 🚫 TOTAL LIMIT
-  if (totalCount(party) >= limits.TOTAL) {
-    alert("❌ Party is FULL (12/12)");
-    return;
-  }
+    const key = roleKey[role];
 
-  // 🚫 ROLE LIMIT
-  if (party[role.toLowerCase() + "s"].length >= limits[role]) {
-    alert(`❌ ${role} slots are full`);
-    return;
-  }
+    if (totalCount(party) >= limits.TOTAL) {
+      alert("❌ Party is FULL (12/12)");
+      return;
+    }
 
-  const member = {
-    id: crypto.randomUUID(),
-    name: nameInput.value.trim() || "Unknown",
-    type: typeInput.value || "-",
-    class: classInput.value,
-    role,
-    parse: parseInput.value.trim() || "-", // OPTIONAL
-    createdAt: Date.now()
-  };
+    if (party[key].length >= limits[role]) {
+      alert(`❌ ${role} slots are full`);
+      return;
+    }
 
-  currentUserId = member.id;
-  party[role.toLowerCase() + "s"].push(member);
+    const member = {
+      id: crypto.randomUUID(),
+      name: nameInput.value.trim() || "Unknown",
+      type: typeInput.value || "-",
+      class: classInput.value,
+      role,
+      parse: parseInput.value.trim() || "-",
+      createdAt: Date.now()
+    };
 
-  await updateDoc(weekDocRef, {
-    parties,
-    updatedAt: serverTimestamp()
+    currentUserId = member.id;
+    party[key].push(member);
+
+    await updateDoc(weekDocRef, {
+      parties,
+      updatedAt: serverTimestamp()
+    });
+
+    signupForm.reset();
+    parseBox.classList.add("hidden");
+    signupModal.classList.add("hidden");
   });
 
-  signupForm.reset();
-  parseBox.classList.add("hidden");
-  signupModal.classList.add("hidden");
-});
-
-
   /* =========================
-     🔐 ADMIN PIN
+     🔐 ADMIN
      ========================= */
   adminBtn.onclick = () => adminModal.classList.remove("hidden");
   closeAdminBtn.onclick = () => adminModal.classList.add("hidden");
@@ -234,7 +237,7 @@ signupForm.addEventListener("submit", async e => {
   };
 
   /* =========================
-     🔄 DRAG & DROP (ADMIN)
+     🔄 DRAG & DROP (FIXED)
      ========================= */
   window.onDragStart = e => {
     if (isAdmin) {
@@ -253,7 +256,7 @@ signupForm.addEventListener("submit", async e => {
     const target = JSON.parse(e.currentTarget.dataset.drop);
     const parties = structuredClone(roster.parties);
 
-    const from = parties[dragged.timeIndex][dragged.role.toLowerCase() + "s"];
+    const from = parties[dragged.timeIndex][roleKey[dragged.role]];
     const toParty = parties[target.timeIndex];
 
     if (totalCount(toParty) >= limits.TOTAL) {
@@ -261,7 +264,7 @@ signupForm.addEventListener("submit", async e => {
       return;
     }
 
-    const to = toParty[target.role.toLowerCase() + "s"];
+    const to = toParty[roleKey[target.role]];
     if (to.length >= limits[target.role]) {
       alert(`❌ ${target.role} slots full`);
       return;
@@ -279,13 +282,13 @@ signupForm.addEventListener("submit", async e => {
   };
 
   /* =========================
-     🗑️ REMOVE PLAYER
+     🗑️ REMOVE PLAYER (FIXED)
      ========================= */
   window.removeMember = async (id, timeIndex, role) => {
     if (!isAdmin) return;
     const parties = structuredClone(roster.parties);
-    parties[timeIndex][role.toLowerCase() + "s"] =
-      parties[timeIndex][role.toLowerCase() + "s"].filter(m => m.id !== id);
+    parties[timeIndex][roleKey[role]] =
+      parties[timeIndex][roleKey[role]].filter(m => m.id !== id);
     await updateDoc(weekDocRef, { parties });
   };
 
