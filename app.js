@@ -17,25 +17,18 @@ import {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-  const firebaseConfig = {
+  const app = initializeApp({
     apiKey: "AIzaSyBfk-iFkj26iX1-fNUD0FFJsStqmnq4uz4",
     authDomain: "cherry-roster.firebaseapp.com",
-    projectId: "cherry-roster",
-    storageBucket: "cherry-roster.firebasestorage.app",
-    messagingSenderId: "32024895161",
-    appId: "1:32024895161:web:326349c153db8ddf244568"
-  };
+    projectId: "cherry-roster"
+  });
 
-  const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
+  const weekDocRef = doc(db, "weeks", "CURRENT_WEEK");
 
   const TIMES = [
-    "11 AM EST (Game time)",
-    "2 PM EST (Game time)",
-    "5 PM EST (Game time)",
-    "7 PM EST (Game time)",
-    "10 PM EST (Game time)",
-    "🟣 Available All Day"
+    "11 AM EST", "2 PM EST", "5 PM EST",
+    "7 PM EST", "10 PM EST", "🟣 Available All Day"
   ];
 
   const classRole = {
@@ -48,9 +41,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   const roleKey = { Tank: "tanks", Healer: "healers", DPS: "dps" };
-  const limits = { Tank: 2, Healer: 3, DPS: 9, TOTAL: 12 };
-
-  const weekDocRef = doc(db, "weeks", "CURRENT_WEEK");
 
   const partiesEl = document.getElementById("parties");
   const signupModal = document.getElementById("signupModal");
@@ -58,72 +48,65 @@ document.addEventListener("DOMContentLoaded", async () => {
   const closeSignupBtn = document.getElementById("closeSignupBtn");
   const signupForm = document.getElementById("signupForm");
   const classInput = document.getElementById("class");
-  const parseBox = document.getElementById("parse");
-  const timeSelect = document.getElementById("time");
+  const parseBox = document.getElementById("parseBox");
 
-  if (openSignupBtn) {
-    openSignupBtn.onclick = () => signupModal.classList.remove("hidden");
-  }
+  openSignupBtn.onclick = () => signupModal.classList.remove("hidden");
   closeSignupBtn.onclick = () => signupModal.classList.add("hidden");
 
-  function makeEmptyRoster() {
+  classInput.onchange = () => {
+    parseBox.classList.toggle(
+      "hidden",
+      classRole[classInput.value] !== "DPS"
+    );
+  };
+
+  function emptyRoster() {
     return {
       createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-      parties: TIMES.map(time => ({ time, tanks: [], healers: [], dps: [] }))
+      parties: TIMES.map(t => ({ time: t, tanks: [], healers: [], dps: [] }))
     };
   }
 
   const snap = await getDoc(weekDocRef);
-  if (!snap.exists()) await setDoc(weekDocRef, makeEmptyRoster());
+  if (!snap.exists()) await setDoc(weekDocRef, emptyRoster());
 
-  let roster = null;
-
-  onSnapshot(weekDocRef, snap => {
-    roster = snap.data();
+  let roster;
+  onSnapshot(weekDocRef, s => {
+    roster = s.data();
     render();
   });
-
-  classInput.onchange = () => {
-    const isDPS = classRole[classInput.value] === "DPS";
-    document.getElementById("parseBox").classList.toggle("hidden", !isDPS);
-  };
 
   signupForm.onsubmit = async e => {
     e.preventDefault();
 
-    const idx = Number(timeSelect.value);
-    const parties = structuredClone(roster.parties);
-    const party = parties[idx];
+    const idx = Number(time.value);
     const role = classRole[classInput.value];
     const key = roleKey[role];
 
+    const parties = structuredClone(roster.parties);
     const member = {
       id: crypto.randomUUID(),
-      name: signupForm.name.value,
-      type: signupForm.type.value,
-      class: signupForm.class.value,
+      name: name.value,
       role,
-      parse: signupForm.parse.value || "-",
-      createdAt: Date.now()
+      parse: parse.value || "-"
     };
 
-    party[key].push(member);
+    parties[idx][key].push(member);
     currentUserId = member.id;
 
     await updateDoc(weekDocRef, { parties });
     signupModal.classList.add("hidden");
     signupForm.reset();
+    parseBox.classList.add("hidden");
   };
 
   function render() {
-    if (!roster) return;
-    partiesEl.innerHTML = roster.parties.map((p, i) => `
+    partiesEl.innerHTML = roster.parties.map(p => `
       <section class="party">
         <h2>${p.time}</h2>
-        ${renderRole("Tank", p.tanks, i)}
-        ${renderRole("Healer", p.healers, i)}
-        ${renderRole("DPS", p.dps, i)}
+        ${["Tank","Healer","DPS"].map(r =>
+          renderRole(r, p[roleKey[r]])
+        ).join("")}
       </section>
     `).join("");
   }
@@ -132,11 +115,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `
       <div class="section">
         <h3>${role}</h3>
-        ${list.map(m => `
-          <div class="slot ${m.id === currentUserId ? "slot--me" : ""}">
-            ${m.name} ${m.role === "DPS" && m.parse !== "-" ? `(${m.parse})` : ""}
-          </div>
-        `).join("") || `<div class="slot">— empty —</div>`}
+        ${list.length
+          ? list.map(m =>
+            `<div class="slot">${m.name}${m.parse !== "-" ? ` (${m.parse})` : ""}</div>`
+          ).join("")
+          : `<div class="slot">— empty —</div>`
+        }
       </div>
     `;
   }

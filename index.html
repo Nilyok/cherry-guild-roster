@@ -12,30 +12,34 @@
   <header class="header">
     <div class="header__top">
       <h1>🍒 Cherry Guild Weekly Dungeon</h1>
-
       <div class="header__actions">
-        <button id="exportBtn" class="btn btn--ghost">🧾 Export</button>
         <button id="adminBtn" class="btn btn--ghost">🔐 Admin</button>
       </div>
     </div>
-
     <p class="sub">Monday runs • Live roster updates ✨</p>
-
-    <!-- 👑 ADMIN BAR -->
-    <div id="adminBar" class="adminbar hidden">
-      <span>👑 Admin mode enabled — drag & drop is ON</span>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button id="resetWeekBtn" class="btn btn--danger">🧹 Reset Week</button>
-        <button id="logoutBtn" class="btn btn--ghost">Exit Admin</button>
-      </div>
-    </div>
   </header>
+
+  <!-- ✨ SIGN UP BUTTON (VISIBLE ON LOAD) -->
+  <div class="signup-cta">
+    <button id="openSignupBtn" class="btn btn--pink btn--large">
+      ✨ Sign Up for Dungeon
+    </button>
+  </div>
+
+  <!-- 👑 ADMIN BAR -->
+  <div id="adminBar" class="adminbar hidden">
+    <span>👑 Admin mode enabled — drag & drop is ON</span>
+    <div style="display:flex; gap:8px;">
+      <button id="resetWeekBtn" class="btn btn--danger">🧹 Reset Week</button>
+      <button id="logoutBtn" class="btn btn--ghost">Exit Admin</button>
+    </div>
+  </div>
 
   <!-- 🧩 MAIN ROSTER -->
   <main id="parties" class="grid"></main>
 
-  <!-- ✅ SIGNUP MODAL (AUTO OPENS) -->
-  <div id="signupModal" class="modal">
+  <!-- ✅ SIGNUP MODAL (HIDDEN BY DEFAULT) -->
+  <div id="signupModal" class="modal hidden">
     <div class="modal__card">
       <div class="modal__header">
         <h2>🍒 Join Weekly Dungeon</h2>
@@ -43,35 +47,33 @@
       </div>
 
       <form id="signupForm" class="form">
-        <label>🎮 In-Game Name <span class="req">*</span></label>
-        <input id="name" required autocomplete="off" placeholder="ex: MagnumAudi" />
+        <label>🎮 In-Game Name</label>
+        <input id="name" required />
 
-        <label>⭐ Main or Alt <span class="req">*</span></label>
+        <label>⭐ Main / Alt</label>
         <select id="type" required>
           <option value="">Select</option>
-          <option value="Main">Main</option>
-          <option value="Alt">Alt</option>
+          <option>Main</option>
+          <option>Alt</option>
         </select>
 
-        <label>🧙 Class <span class="req">*</span></label>
+        <label>🧙 Class</label>
         <select id="class" required>
           <option value="">Select</option>
-          <option value="Sylph">Sylph (Healer)</option>
-          <option value="Ironclad">Ironclad (Tank)</option>
-          <option value="Celestune">Celestune (DPS)</option>
-          <option value="Bloodstorm">Bloodstorm (DPS)</option>
-          <option value="Numina">Numina (DPS)</option>
-          <option value="Nightwaker">Nightwaker (DPS)</option>
+          <option>Sylph</option>
+          <option>Ironclad</option>
+          <option>Celestune</option>
+          <option>Bloodstorm</option>
+          <option>Numina</option>
+          <option>Nightwaker</option>
         </select>
 
-        <!-- 🔥 DPS PARSE -->
         <div id="parseBox" class="hidden">
-          <label>🔥 12M Dummy Parse (DPS only) <span class="req">*</span></label>
+          <label>🔥 DPS Parse</label>
           <input id="parse" placeholder="ex: 75k" />
-          <p class="hint">Required for DPS classes</p>
         </div>
 
-        <label>🕒 Choose Party Time <span class="req">*</span></label>
+        <label>🕒 Party Time</label>
         <select id="time" required>
           <option value="0">11 AM EST</option>
           <option value="1">2 PM EST</option>
@@ -81,14 +83,12 @@
           <option value="5">🟣 Available All Day</option>
         </select>
 
-        <p id="timeHint" class="hint"></p>
-
-        <button type="submit" class="btn btn--pink">🚀 Submit</button>
+        <button class="btn btn--pink">🚀 Submit</button>
       </form>
     </div>
   </div>
 
-  <!-- 🔐 ADMIN CODE MODAL -->
+  <!-- 🔐 ADMIN MODAL -->
   <div id="adminModal" class="modal hidden">
     <div class="modal__card">
       <div class="modal__header">
@@ -97,21 +97,13 @@
       </div>
 
       <form id="adminForm" class="form">
-        <label>🔑 Admin Code</label>
-        <input
-          id="adminCodeInput"
-          type="password"
-          placeholder="Enter admin code"
-          required
-        />
-
-        <button type="submit" class="btn btn--pink">Unlock Admin</button>
-        <p class="hint">Admin code required to move or reset parties 👑</p>
+        <label>Admin Code</label>
+        <input id="adminCodeInput" type="password" required />
+        <button class="btn btn--pink">Unlock</button>
       </form>
     </div>
   </div>
 
-  <!-- 🔌 APP SCRIPT -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
