@@ -1,4 +1,4 @@
-// ✅ app.js — FINAL STABLE VERSION (DPS FIXED)
+// ✅ app.js — FINAL STABLE VERSION
 let currentUserId = null;
 let dragged = null;
 
@@ -47,8 +47,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     "2 PM EST (Game time)",
     "5 PM EST (Game time)",
     "7 PM EST (Game time)",
-    "10 PM EST (Game time)"
+    "10 PM EST (Game time)",
+    "🟣 Available All Day"
   ];
+
+  function isAllDayParty(party) {
+    return party.time === "🟣 Available All Day";
+  }
 
   const classRole = {
     Sylph: "Healer",
@@ -59,7 +64,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     Nightwaker: "DPS"
   };
 
-  // ✅ ROLE → ARRAY KEY (CRITICAL FIX)
   const roleKey = {
     Tank: "tanks",
     Healer: "healers",
@@ -75,14 +79,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function totalCount(party) {
     return party.tanks.length + party.healers.length + party.dps.length;
-  }
-
-  function getWeekId(date = new Date()) {
-    const year = date.getFullYear();
-    const oneJan = new Date(year, 0, 1);
-    const days = Math.floor((date - oneJan) / 86400000);
-    const week = Math.ceil((date.getDay() + 1 + days) / 7);
-    return `${year}-W${String(week).padStart(2, "0")}`;
   }
 
   const weekDocRef = doc(db, "weeks", "CURRENT_WEEK");
@@ -155,7 +151,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   /* =========================
-     🧠 SUBMIT SIGNUP (FIXED)
+     🧠 SUBMIT SIGNUP
      ========================= */
   signupForm.addEventListener("submit", async e => {
     e.preventDefault();
@@ -172,14 +168,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const key = roleKey[role];
 
-    if (totalCount(party) >= limits.TOTAL) {
-      alert("❌ Party is FULL (12/12)");
-      return;
-    }
-
-    if (party[key].length >= limits[role]) {
-      alert(`❌ ${role} slots are full`);
-      return;
+    if (!isAllDayParty(party)) {
+      if (totalCount(party) >= limits.TOTAL) {
+        alert("❌ Party is FULL (12/12)");
+        return;
+      }
+      if (party[key].length >= limits[role]) {
+        alert(`❌ ${role} slots are full`);
+        return;
+      }
     }
 
     const member = {
@@ -195,10 +192,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     currentUserId = member.id;
     party[key].push(member);
 
-    await updateDoc(weekDocRef, {
-      parties,
-      updatedAt: serverTimestamp()
-    });
+    await updateDoc(weekDocRef, { parties, updatedAt: serverTimestamp() });
 
     signupForm.reset();
     parseBox.classList.add("hidden");
@@ -237,12 +231,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   /* =========================
-     🔄 DRAG & DROP (FIXED)
+     🔄 DRAG & DROP
      ========================= */
   window.onDragStart = e => {
-    if (isAdmin) {
-      dragged = JSON.parse(e.currentTarget.dataset.drag);
-    }
+    if (isAdmin) dragged = JSON.parse(e.currentTarget.dataset.drag);
   };
 
   window.onDragOver = e => {
@@ -258,16 +250,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const from = parties[dragged.timeIndex][roleKey[dragged.role]];
     const toParty = parties[target.timeIndex];
-
-    if (totalCount(toParty) >= limits.TOTAL) {
-      alert("❌ Target party FULL");
-      return;
-    }
-
     const to = toParty[roleKey[target.role]];
-    if (to.length >= limits[target.role]) {
-      alert(`❌ ${target.role} slots full`);
-      return;
+
+    if (!isAllDayParty(toParty)) {
+      if (totalCount(toParty) >= limits.TOTAL) {
+        alert("❌ Target party FULL");
+        return;
+      }
+      if (to.length >= limits[target.role]) {
+        alert(`❌ ${target.role} slots full`);
+        return;
+      }
     }
 
     const idx = from.findIndex(m => m.id === dragged.memberId);
@@ -282,7 +275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   };
 
   /* =========================
-     🗑️ REMOVE PLAYER (FIXED)
+     🗑️ REMOVE PLAYER
      ========================= */
   window.removeMember = async (id, timeIndex, role) => {
     if (!isAdmin) return;
@@ -326,17 +319,18 @@ document.addEventListener("DOMContentLoaded", async () => {
           data-drag='${JSON.stringify({ timeIndex, role, memberId: m.id })}'
         ` : ""}>
         ${roleIcon(role)} ${m.name}
-        ${role === "DPS" && m.parse && m.parse !== "-" 
-          ? `<small>(${m.parse})</small>` 
-          : ""}
+        ${role === "DPS" && m.parse && m.parse !== "-" ? `<small>(${m.parse})</small>` : ""}
         ${isAdmin ? `<button onclick="removeMember('${m.id}',${timeIndex},'${role}')">🗑️</button>` : ""}
       </div>
     `).join("");
 
+    const countLabel = isAllDayParty(roster.parties[timeIndex])
+      ? `(${list.length})`
+      : `(${list.length}/${limits[role]})`;
 
     return `
       <div class="section">
-        <h3>${roleIcon(role)} ${role} (${list.length}/${limits[role]})</h3>
+        <h3>${roleIcon(role)} ${role} ${countLabel}</h3>
         <div class="dropzone" ${dropAttrs}>
           ${members || `<div class="slot">— empty —</div>`}
         </div>
