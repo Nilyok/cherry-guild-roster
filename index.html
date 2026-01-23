@@ -17,6 +17,15 @@
       </div>
     </div>
     <p class="sub">Monday runs • Live roster updates ✨</p>
+
+    <!-- 👑 ADMIN BAR -->
+    <div id="adminBar" class="adminbar hidden">
+      <span>👑 Admin mode enabled — drag & drop is ON</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="resetWeekBtn" class="btn btn--danger">🧹 Reset Week</button>
+        <button id="logoutBtn" class="btn btn--ghost">Exit Admin</button>
+      </div>
+    </div>
   </header>
 
   <!-- ✨ SIGN UP BUTTON (VISIBLE ON LOAD) -->
@@ -24,15 +33,6 @@
     <button id="openSignupBtn" class="btn btn--pink btn--large">
       ✨ Sign Up for Dungeon
     </button>
-  </div>
-
-  <!-- 👑 ADMIN BAR -->
-  <div id="adminBar" class="adminbar hidden">
-    <span>👑 Admin mode enabled — drag & drop is ON</span>
-    <div style="display:flex; gap:8px;">
-      <button id="resetWeekBtn" class="btn btn--danger">🧹 Reset Week</button>
-      <button id="logoutBtn" class="btn btn--ghost">Exit Admin</button>
-    </div>
   </div>
 
   <!-- 🧩 MAIN ROSTER -->
@@ -48,29 +48,30 @@
 
       <form id="signupForm" class="form">
         <label>🎮 In-Game Name</label>
-        <input id="name" required />
+        <input id="name" required autocomplete="off" placeholder="ex: MagnumAudi" />
 
         <label>⭐ Main / Alt</label>
         <select id="type" required>
           <option value="">Select</option>
-          <option>Main</option>
-          <option>Alt</option>
+          <option value="Main">Main</option>
+          <option value="Alt">Alt</option>
         </select>
 
         <label>🧙 Class</label>
         <select id="class" required>
           <option value="">Select</option>
-          <option>Sylph</option>
-          <option>Ironclad</option>
-          <option>Celestune</option>
-          <option>Bloodstorm</option>
-          <option>Numina</option>
-          <option>Nightwaker</option>
+          <option value="Sylph">Sylph</option>
+          <option value="Ironclad">Ironclad</option>
+          <option value="Celestune">Celestune</option>
+          <option value="Bloodstorm">Bloodstorm</option>
+          <option value="Numina">Numina</option>
+          <option value="Nightwaker">Nightwaker</option>
         </select>
 
         <div id="parseBox" class="hidden">
           <label>🔥 DPS Parse</label>
           <input id="parse" placeholder="ex: 75k" />
+          <p class="hint">Optional (DPS only)</p>
         </div>
 
         <label>🕒 Party Time</label>
@@ -98,8 +99,9 @@
 
       <form id="adminForm" class="form">
         <label>Admin Code</label>
-        <input id="adminCodeInput" type="password" required />
+        <input id="adminCodeInput" type="password" placeholder="Enter admin code" required />
         <button class="btn btn--pink">Unlock</button>
+        <p class="hint">Admin can move/remove players and reset roster 👑</p>
       </form>
     </div>
   </div>

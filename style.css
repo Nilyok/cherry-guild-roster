@@ -11,6 +11,7 @@
 }
 
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
@@ -23,6 +24,7 @@ body {
   background: #14183a;
   border-bottom: 1px solid var(--border);
 }
+
 .header__top {
   display: flex;
   gap: 12px;
@@ -30,6 +32,7 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+
 .sub { margin: 6px 0 0; color: var(--muted); }
 
 .header__actions {
@@ -51,6 +54,27 @@ body {
   flex-wrap: wrap;
 }
 
+.signup-cta {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn--large {
+  font-size: 18px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(255, 77, 109, 0.35);
+  animation: pulse 2.5s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
+  70% { box-shadow: 0 0 0 18px rgba(255, 77, 109, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
+}
+
+/* ✅ Responsive grid */
 .grid {
   display: grid;
   gap: 14px;
@@ -58,27 +82,17 @@ body {
   grid-template-columns: 1fr; /* mobile */
 }
 
-/* Tablet */
 @media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Laptop */
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Desktop / Ultrawide — ALL 6 PARTIES IN ONE ROW */
 @media (min-width: 1400px) {
-  .grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
-
 
 .party {
   background: var(--card);
@@ -86,9 +100,16 @@ body {
   border-radius: 16px;
   padding: 14px;
 }
+
 .party h2 { margin: 0 0 8px; font-size: 18px; }
 
-.badges { display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 10px; }
+.badges {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin: 8px 0 10px;
+}
+
 .badge {
   padding: 6px 10px;
   border-radius: 999px;
@@ -97,6 +118,7 @@ body {
   font-size: 13px;
   color: var(--muted);
 }
+
 .badge--open { color: var(--green); }
 .badge--full { color: var(--red); }
 
@@ -105,27 +127,28 @@ body {
   border-top: 1px solid var(--border);
   padding-top: 10px;
 }
-/* 🔰 ROLE HEADER (Tank / Healer / DPS) */
+
 .section h3 {
-  font-size: 18px;          /* BIGGER than players */
-  font-weight: 800;
-  letter-spacing: 0.4px;
-  margin: 12px 0 8px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  margin: 10px 0 8px;
+  text-transform: uppercase;
   display: flex;
   align-items: center;
   gap: 8px;
-  text-transform: uppercase;
 }
 
 .dropzone {
   border-radius: 14px;
   padding: 6px;
+  min-height: 44px;
 }
 
 .slot {
   background: var(--card2);
   border: 1px solid var(--border);
-  padding: 8px;
+  padding: 10px;
   border-radius: 12px;
   margin: 6px 0;
   display:flex;
@@ -133,10 +156,22 @@ body {
   justify-content: space-between;
   gap: 10px;
 }
-.slot small { color: var(--muted); }
 
-.draggable { cursor: grab; }
-.draggable:active { cursor: grabbing; }
+.slot[draggable="true"] { cursor: grab; }
+.slot[draggable="true"]:active { cursor: grabbing; }
+
+.slot__left { display:flex; flex-direction:column; gap:2px; }
+.slot__meta { color: var(--muted); font-size: 12px; }
+
+.trash {
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.trash:hover { background: rgba(255,255,255,.12); }
 
 .btn {
   border: 1px solid var(--border);
@@ -145,17 +180,15 @@ body {
   padding: 10px 12px;
   border-radius: 12px;
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 800;
 }
-.btn--pink {
-  background: var(--pink);
-  border-color: transparent;
-}
+
+.btn--pink { background: var(--pink); border-color: transparent; }
 .btn--ghost:hover { background: rgba(255,255,255,.10); }
 .btn--danger { background: #c92a2a; border-color: transparent; }
 
 .modal {
-  z-index: 9999; /* highest priority */
+  z-index: 9999;
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,.75);
@@ -164,6 +197,7 @@ body {
   justify-content: center;
   padding: 16px;
 }
+
 .modal__card {
   width: min(420px, 100%);
   background: var(--card);
@@ -171,12 +205,14 @@ body {
   border-radius: 16px;
   padding: 14px;
 }
+
 .modal__header {
   display:flex;
   align-items:center;
   justify-content: space-between;
   gap: 10px;
 }
+
 .iconbtn {
   background: transparent;
   border: none;
@@ -194,36 +230,9 @@ body {
   background: rgba(255,255,255,.06);
   color: var(--text);
 }
-.req { color: var(--pink); }
 
 .hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-
 .hidden { display: none !important; }
-
-/* 🔽 Fix dropdown option colors (cross-browser) */
-select {
-  color: var(--text);
-  background-color: rgba(255,255,255,.06);
-}
-
-/* Dropdown list */
-select option {
-  background-color: #1f2450; /* dark */
-  color: #ffffff;            /* white text */
-}
-
-/* When option is hovered/selected */
-select option:checked,
-select option:hover {
-  background-color: #ff4d6d;
-  color: #ffffff;
-}
-
-select:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 
 #parseBox {
   border: 1px dashed rgba(255,255,255,.15);
@@ -243,69 +252,18 @@ select:disabled {
   );
 }
 
-.slot--me small {
-  color: #ffd6dd;
-  font-weight: 600;
-}
-
-/* 🔓 When modal is hidden, fully remove it from interaction */
-.modal.hidden {
-  display: none !important;
-}
-
-
-h3:has(.role-count) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* TANK players */
+/* Role colors */
 .slot--tank {
-  background: linear-gradient(
-    135deg,
-    rgba(88, 160, 255, 0.18),
-    rgba(31, 36, 80, 0.9)
-  );
+  background: linear-gradient(135deg, rgba(88,160,255,0.18), rgba(31,36,80,0.9));
   border-left: 4px solid #5aa2ff;
 }
 
-/* HEALER players */
 .slot--healer {
-  background: linear-gradient(
-    135deg,
-    rgba(81, 207, 102, 0.20),
-    rgba(31, 36, 80, 0.9)
-  );
+  background: linear-gradient(135deg, rgba(81,207,102,0.20), rgba(31,36,80,0.9));
   border-left: 4px solid #51cf66;
 }
 
-/* DPS players */
 .slot--dps {
-  background: linear-gradient(
-    135deg,
-    rgba(186, 123, 255, 0.20),
-    rgba(31, 36, 80, 0.9)
-  );
+  background: linear-gradient(135deg, rgba(186,123,255,0.20), rgba(31,36,80,0.9));
   border-left: 4px solid #ba7bff;
-}
-
-.signup-cta {
-  margin-top: 16px;
-  display: flex;
-  justify-content: center;
-}
-
-.btn--large {
-  font-size: 18px;
-  padding: 14px 22px;
-  border-radius: 999px;
-  box-shadow: 0 10px 25px rgba(255, 77, 109, 0.35);
-  animation: pulse 2.5s infinite;
-}
-
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.5); }
-  70% { box-shadow: 0 0 0 18px rgba(255, 77, 109, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
 }
