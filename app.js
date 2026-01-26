@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     "2 PM EST",
     "5 PM EST",
     "7 PM EST",
-    "10 PM EST",
+    "10 PM EST (TUESDAY)",
     "🟣 Available All Day"
   ];
 
